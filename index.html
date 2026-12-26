@@ -118,13 +118,18 @@ home();
 </script>
 <div><b>وردك اليوم</b><br><button type="button" id="done">قرأت أو سمعت ✓</button><p>أيام ورا بعض: <b id="days">0</b></p></div>
 <div id="ayat"><b>آية على قد حالك</b><p>إنت حاسس بإيه دلوقتي؟</p><div id="moods"></div>
-<p><b>أو اختار أي آية</b></p><select id="as" aria-label="السورة"></select><input id="an" type="number" min="1" value="1" aria-label="رقم الآية" style="width:100%;padding:10px;margin-top:8px;font:inherit"><button type="button" id="make">اعمل الصورة</button>
+<p><b>أو اختار أي آية</b></p><select id="as" aria-label="السورة"></select><select id="an" aria-label="رقم الآية"></select><button type="button" id="make">اعمل الصورة</button>
 <p id="am" role="status"></p><img id="card" alt="" hidden style="max-width:100%;border-radius:14px"><button type="button" id="send" hidden>شارك الصورة</button></div>
 
 <div id="khatma"><b>ختمتي</b><p><span id="kn">0</span> من 30 جزء</p><progress id="kp" max="30" value="0" style="width:100%"></progress><div id="kg" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px"></div><button type="button" id="kr">ابدأ ختمة جديدة</button></div>
 <div><b>السبحة</b><p id="tc" style="font-size:2.5rem;margin:8px">0</p><button type="button" id="tp" style="width:100%;padding:22px">سبّح</button><button type="button" id="tz">تصفير</button></div>
 <div><b>تذكير يومي بالورد</b><input type="time" id="rt" value="20:00" aria-label="ميعاد التذكير" style="width:100%;padding:10px;margin-top:8px;font:inherit"><button type="button" id="rb">ضيفه في تقويم جوجل</button></div>
 <div><b>راحة القراءة</b><br><button type="button" id="dk">الوضع الليلي</button> <button type="button" id="fp">كبّر خط المصحف</button> <button type="button" id="fm">صغّر الخط</button></div>
+<div id="tafsir"><b>تفسير الآيات</b>
+<select id="ts" aria-label="السورة"></select><select id="ta" aria-label="الآية"></select>
+<select id="te" aria-label="التفسير"><option value="ar.muyassar">التفسير الميسر</option><option value="ar.jalalayn">تفسير الجلالين</option></select>
+<p id="tm" role="status"></p><article id="tr" hidden><p id="tq"></p><h4 id="tn"></h4><p id="tt"></p></article>
+<button type="button" id="prev">السابقة</button> <button type="button" id="next">التالية</button><br><button type="button" id="hear">اسمع الآية</button> <button type="button" id="copy">انسخ</button></div>
 <div id="app" hidden><button type="button" id="inst">ثبّت الموقع على موبايلك</button></div>
 </section>
 <script>
@@ -178,12 +183,12 @@ document.getElementById('full').addEventListener('play',()=>bg.pause());
 play();
 })();
 </script>
-<nav id="tabs"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>الرئيسية</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg><span>المصحف</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6"/></svg><span>وردي</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6L21 12l-6.500 3L12 21l-2.500-6L3 12l6.500-3z"/></svg><span>آيات</span></button></nav>
+<nav id="tabs"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>الرئيسية</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg><span>المصحف</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6"/></svg><span>وردي</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6L21 12l-6.500 3L12 21l-2.500-6L3 12l6.500-3z"/></svg><span>آيات</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>تفسير</span></button></nav>
 <style>body{padding-bottom:110px}#tabs{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:14px;right:14px;max-width:440px;margin:auto;z-index:20;display:flex;gap:6px;padding:8px;border-radius:40px;background:#12362f;border:1px solid #d9b45b;box-shadow:0 10px 28px #0006}#tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:0;border-radius:30px;background:none;color:#fbf1d8;font:700 .95rem Tajawal,sans-serif;transition:flex .3s,background .3s}#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tabs button:not([aria-current]) span{display:none}#tabs button[aria-current]{flex:2;background:#d9b45b;color:#12362f}@media(prefers-reduced-motion:reduce){#tabs button{transition:none}}.off{display:none!important}</style>
 <script>
 (()=>{
 const x=document.getElementById('extra'),q=document.getElementById('q'),bs=[...document.querySelectorAll('#tabs button')];
-const go=n=>{[...x.parentElement.children].forEach(e=>e.classList.toggle('off',n?e!==x:false));x.classList.toggle('off',n===0);const ay=document.getElementById('ayat');[...x.children].forEach(e=>{if(e.tagName==='DIV')e.classList.toggle('off',n===1?e!==q:n===3?e!==ay:e===q||e===ay)});bs.forEach((b,k)=>k===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
+const go=n=>{[...x.parentElement.children].forEach(e=>e.classList.toggle('off',n?e!==x:false));x.classList.toggle('off',n===0);const ay=document.getElementById('ayat');[...x.children].forEach(e=>{if(e.tagName==='DIV')e.classList.toggle('off',n===1?e!==q:n===3?e!==ay:n===4?e.id!=='tafsir':e===q||e===ay||e.id==='tafsir')});bs.forEach((b,k)=>k===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
 bs.forEach((b,k)=>b.onclick=()=>go(k));go(0);
 })();
 </script>
@@ -208,7 +213,7 @@ $('send').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
 for(const[k,v]of Object.entries(M)){const b=document.createElement('button');b.type='button';b.textContent=k;b.style.margin='4px';b.onclick=()=>{const l=v.split(' ');turn[k]=((turn[k]??-1)+1)%l.length;draw(l[turn[k]])};$('moods').append(b)}
 const names=()=>{if(loaded)return;loaded=true;json('https://api.alquran.cloud/v1/surah').then(d=>$('as').replaceChildren(...d.map(x=>new Option(x.name,x.number)))).catch(()=>{loaded=false})};
 document.querySelectorAll('#tabs button')[3].addEventListener('click',names);
-$('make').onclick=()=>draw(($('as').value||1)+':'+$('an').value);
+$('make').onclick=()=>draw(($('as').value||1)+':'+($('an').value||1));
 const days=$('days'),tree=document.createElement('div');tree.style.fontSize='3rem';days.parentElement.after(tree);
 const grow=()=>{const n=+days.textContent;tree.textContent=n>=30?'🌳':n>=7?'🪴':n>=3?'🌿':'🌱'};new MutationObserver(grow).observe(days,{childList:true});grow();
 })();
@@ -233,4 +238,25 @@ $('fp').onclick=()=>size(f+.2);$('fm').onclick=()=>size(f-.2);
 })();
 </script>
 <style>html.dark{filter:invert(.9) hue-rotate(180deg);background:#111}html.dark img,html.dark #splash{filter:invert(1) hue-rotate(180deg)}html.dark #splash img{filter:none}</style>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),json=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>r.data);
+let S,ticket=0,sound=new Audio();
+const nums=(el,n)=>el.replaceChildren(...Array.from({length:n},(_,k)=>new Option('آية '+(k+1),k+1)));
+const count=el=>S?S[(+el.value||1)-1].numberOfAyahs:7;
+function show(){const t=++ticket;sound.pause();$('tm').textContent='جاري التحميل…';$('tr').hidden=true;
+json('https://api.alquran.cloud/v1/ayah/'+$('ts').value+':'+$('ta').value+'/editions/quran-uthmani,'+$('te').value).then(([q,f])=>{if(t!==ticket)return;$('tm').textContent='';$('tq').textContent='﴿ '+q.text.trim()+' ﴾';$('tn').textContent=$('te').selectedOptions[0].text;$('tt').textContent=f.text;$('tr').hidden=false}).catch(()=>{if(t===ticket)$('tm').textContent='تعذّر التحميل، اتأكد من النت'})}
+function ready(){if(S)return;json('https://api.alquran.cloud/v1/surah').then(d=>{S=d;for(const id of ['ts','as']){const v=$(id).value;$(id).replaceChildren(...d.map(x=>new Option(x.number+'. '+x.name,x.number)));if(v)$(id).value=v}nums($('ta'),count($('ts')));nums($('an'),count($('as')));show()}).catch(()=>{$('tm').textContent='تعذّر التحميل، دوس على القسم تاني'})}
+const tabs=document.querySelectorAll('#tabs button');[3,4].forEach(k=>tabs[k].addEventListener('click',ready));
+$('as').addEventListener('change',()=>nums($('an'),count($('as'))));
+$('ts').onchange=()=>{nums($('ta'),count($('ts')));show()};$('ta').onchange=$('te').onchange=show;
+function step(d){if(!S)return ready();let a=+$('ts').value,b=+$('ta').value+d;if(b>count($('ts'))){if(a===114)return;$('ts').value=a+1;nums($('ta'),count($('ts')));b=1}else if(b<1){if(a===1)return;$('ts').value=a-1;nums($('ta'),count($('ts')));b=count($('ts'))}$('ta').value=b;show()}
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+const p=n=>String(n).padStart(3,'0');
+$('hear').onclick=()=>{if(!S)return ready();sound.src='https://everyayah.com/data/Alafasy_128kbps/'+p($('ts').value)+p($('ta').value)+'.mp3';sound.play().catch(()=>{})};
+tabs.forEach((b,k)=>b.addEventListener('click',()=>{if(k!==4)sound.pause()}));
+$('copy').onclick=()=>{if($('tr').hidden)return;const x=$('tq').textContent+'\n'+$('ts').selectedOptions[0].text+' - '+$('ta').value+'\n\n'+$('tn').textContent+': '+$('tt').textContent;navigator.clipboard.writeText(x).then(()=>{$('tm').textContent='اتنسخ ✓'}).catch(()=>{$('tm').textContent='النسخ مش متاح هنا'})};
+})();
+</script>
+<style>#extra select,#extra input[type=time],#find{appearance:none;-webkit-appearance:none;width:100%;margin-top:10px;padding:14px 18px 14px 44px;border:1.5px solid #b98f3e!important;border-radius:16px;background-color:#fbf4e4;color:#3a270c;font:700 1.05rem Tajawal,sans-serif;text-align:center;box-shadow:inset 0 0 0 3px #fbf4e4,inset 0 0 0 4px #d9b45b66,0 3px 10px #0001}#extra select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%237a5516' stroke-width='2.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:18px center}#tr{margin-top:8px;padding:16px;border-radius:16px;border:1px solid #d9b45b;background:#fffdf8;color:#24180c;line-height:2}#tq{font:1.6rem/2.5 'Amiri Quran',serif}#tn{margin:8px 0;color:#7a5516;border-top:1px solid #d9b45b;padding-top:10px}#tt{text-align:justify}html.dark #tabs{filter:invert(1) hue-rotate(180deg);background:#1a1007;border-color:#8a6a2c}</style>
 </body></html>
