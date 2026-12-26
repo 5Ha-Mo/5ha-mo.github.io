@@ -58,12 +58,46 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 <div class="hd"><p>«اقرؤوا سورة البقرة، فإن أخذها بركة، وتركها حسرة، ولا تستطيعها البطلة»</p><small>رواه مسلم</small></div>
 <section id="extra">
 <style>#extra>div,#extra details{margin-top:14px;padding:14px;border:1px solid var(--gold);border-radius:14px;text-align:center;color:var(--ink)}#extra select,#extra audio{width:100%;margin-top:8px;font:inherit}#extra button{margin-top:8px;padding:10px 16px;border:0;border-radius:10px;background:#7a5516;color:#fff;font:700 1rem Tajawal,sans-serif}</style>
-<div><b>سورة البقرة كاملة</b><select id="rec" aria-label="القارئ">
-<option value="https://server8.mp3quran.net/afs/">مشاري العفاسي</option>
-<option value="https://server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option>
-<option value="https://server13.mp3quran.net/husr/">محمود خليل الحصري</option>
-<option value="https://server7.mp3quran.net/basit/">عبد الباسط عبد الصمد</option>
-</select><audio id="full" controls preload="none"></audio><small>هيكمّل من المكان اللي وقفت عنده</small></div>
+<div id="q"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">
+<style>#q [hidden]{display:none!important}#q .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#q .l{display:grid;gap:6px;max-height:55vh;overflow:auto}#txt{max-height:50vh;overflow:auto;direction:rtl;text-align:justify;font:1.6rem/2.6 'Amiri Quran',serif;background:#fffdf8;color:#24180c;border-radius:12px;padding:12px;margin-top:8px}#txt span{cursor:pointer;border-radius:6px}#txt span.on{background:#f4d27a}</style>
+<b>القرآن الكريم</b><br><button type="button" id="open">اختار السورة</button><button type="button" id="resume" hidden></button>
+<p id="msg" role="status"></p><div id="list"></div>
+<div id="reader" hidden><b id="title"></b><select id="rec" aria-label="القارئ">
+<option value="Alafasy_128kbps">مشاري العفاسي</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي</option><option value="Husary_128kbps">محمود خليل الحصري</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد</option></select>
+<div id="txt"></div><audio id="full" controls preload="none"></audio></div>
+<button type="button" id="back" hidden>رجوع للبداية</button></div>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const J='1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1'.split(' ').map(x=>x.split(':').map(Number));
+const a=$('full'),r=$('rec'),p=n=>String(n).padStart(3,'0');
+let S,s=0,i=1,ticket=0;
+const json=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.json()}).then(x=>x.data);
+const fail=()=>{$('msg').textContent='تعذّر التحميل، اتأكد من النت وجرّب تاني'};
+const names=()=>S?Promise.resolve():json('https://api.alquran.cloud/v1/surah').then(d=>{S=d});
+const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;return b};
+const screen=(list,read)=>{$('msg').textContent='';$('list').hidden=!list;$('reader').hidden=!read;$('back').hidden=false;$('open').hidden=true;$('resume').hidden=true};
+function home(){ticket++;a.pause();screen(false,false);$('back').hidden=true;$('open').hidden=false;const l=get('last-ayah');if(l){const[x,y]=l.split(':');$('resume').hidden=false;$('resume').textContent='كمّل من سورة رقم '+x+' آية '+y}}
+function juzs(){screen(true,false);const g=$('list');g.className='g';g.replaceChildren(...J.map((_,j)=>btn('الجزء '+(j+1),()=>surahs(j))))}
+function surahs(j){screen(true,false);$('msg').textContent='جاري التحميل…';const t=++ticket;names().then(()=>{if(t!==ticket)return;$('msg').textContent='';
+const[s1,a1]=J[j],[s2,a2]=J[j+1]||[115,1],g=$('list');g.className='l';
+g.replaceChildren(...S.filter(x=>x.number>=s1&&(x.number<s2||(x.number===s2&&a2>1))).map(x=>{const from=x.number===s1?a1:1;return btn(x.name+(from>1?' — من آية '+from:''),()=>read(x.number,from))}))}).catch(fail)}
+function mark(scroll){$('txt').querySelectorAll('span').forEach(e=>e.classList.toggle('on',+e.dataset.n===i));const e=$('txt').querySelector('.on');if(e&&scroll){const box=$('txt');box.scrollTop+=e.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3}}
+function load(n,play){i=n;a.src='https://everyayah.com/data/'+r.value+'/'+p(s)+p(i)+'.mp3';mark(true);if(play){set('last-ayah',s+':'+i);a.play().catch(()=>{})}}
+function read(n,from){const t=++ticket;a.pause();screen(false,true);$('txt').textContent='';$('title').textContent='';$('msg').textContent='جاري التحميل…';
+json('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani').then(d=>{if(t!==ticket)return;$('msg').textContent='';s=n;$('title').textContent=d.name;
+d.ayahs.forEach(y=>{let w=y.text.trim();if(y.numberInSurah===1&&n!==1&&n!==9){const parts=w.split(' ');const head=document.createElement('div');head.style.textAlign='center';head.textContent=parts.slice(0,4).join(' ');$('txt').append(head);w=parts.slice(4).join(' ')}
+const e=document.createElement('span');e.dataset.n=y.numberInSurah;e.textContent=w+' ﴿'+y.numberInSurah.toLocaleString('ar-EG')+'﴾ ';e.onclick=()=>load(y.numberInSurah,true);$('txt').append(e)});
+load(from,false)}).catch(fail)}
+a.addEventListener('play',()=>set('last-ayah',s+':'+i));
+a.addEventListener('ended',()=>{if(i<$('txt').querySelectorAll('span').length)load(i+1,true)});
+r.onchange=()=>{set('rec',r.value);load(i,!a.paused)};
+if([...r.options].some(o=>o.value===get('rec')))r.value=get('rec');
+$('open').onclick=juzs;$('back').onclick=home;
+$('resume').onclick=()=>{const[x,y]=get('last-ayah').split(':').map(Number);read(x,y)};
+home();
+})();
+</script>
 <div><b>وردك اليوم</b><br><button type="button" id="done">قرأت أو سمعت ✓</button><p>أيام ورا بعض: <b id="days">0</b></p></div>
 <details><summary>أذكار</summary><p>سبحان الله وبحمده</p><p>أستغفر الله وأتوب إليه</p><p>لا حول ولا قوة إلا بالله</p><p>اللهم صلِّ وسلم على نبينا محمد</p></details>
 <div id="app" hidden><button type="button" id="inst">ثبّت الموقع على موبايلك</button></div>
@@ -71,13 +105,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 <script>
 (()=>{
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const a=$('full'),r=$('rec');let ready=false;
-const load=()=>{ready=false;a.src=r.value+'002.mp3'};
-if([...r.options].some(o=>o.value===get('rec')))r.value=get('rec');
-load();
-r.onchange=()=>{a.pause();set('rec',r.value);load()};
-a.addEventListener('loadedmetadata',()=>{const t=+get('t:'+r.value);if(t>0&&t<a.duration-5)a.currentTime=t;ready=true});
-a.addEventListener('timeupdate',()=>{if(ready)set('t:'+r.value,a.currentTime)});
 const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toDateString()};
 const show=()=>{const last=get('last'),ok=last===day(0)||last===day(1);$('days').textContent=ok?get('n'):0;$('done').disabled=last===day(0)};
 $('done').onclick=()=>{set('n',get('last')===day(1)?+get('n')+1:1);set('last',day(0));show()};
