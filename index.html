@@ -129,9 +129,9 @@ home();
 <div><b>راحة القراءة</b><br><button type="button" id="fp">كبّر خط المصحف</button> <button type="button" id="fm">صغّر الخط</button></div>
 <div id="app"><button type="button" id="inst" style="width:100%">⬇ تنزيل التطبيق</button><p id="im" role="status"></p></div>
 </div>
-<div id="listen"><b>التلاوة</b><p>اختار الشيخ والسورة واسمع التلاوة متواصلة</p>
-<select id="lr" aria-label="الشيخ"><option value="https://server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option><option value="https://server7.mp3quran.net/basit/">عبد الباسط عبد الصمد</option><option value="https://server13.mp3quran.net/husr/">محمود خليل الحصري</option><option value="https://server8.mp3quran.net/afs/">مشاري العفاسي</option></select>
-<select id="ls" aria-label="السورة"></select><audio id="la" controls preload="none" style="width:100%;margin-top:10px"></audio><p id="lm" role="status"></p><button type="button" id="lp">السورة السابقة</button> <button type="button" id="ln">السورة التالية</button></div>
+<div id="listen"><b>التلاوات الإذاعية</b><p>تلاوات متفرقة من أرشيف الإنترنت</p>
+<select id="lr" aria-label="الشيخ"><option value="20240622_20240622_0528">المنشاوي — إذاعة القرآن الكريم</option><option value="Tilawat-nadira_Adblbasset-abdssamad_quran">عبد الباسط — تلاوات نادرة</option><option value="way2sona_20160405_2055">الحصري — تلاوات متنوعة</option><option value="92-112-1962">الحصري — الإذاعة المصرية ١٩٦٢</option></select>
+<input id="lf" type="search" placeholder="ابحث باسم السورة"><p id="lm" role="status"></p><div id="ll"></div><p id="lt"></p><audio id="la" controls preload="none"></audio></div>
 <div id="khatma"><b>ختمتي</b><p><span id="kn">0</span> من 30 جزء</p><progress id="kp" max="30" value="0" style="width:100%"></progress><div id="kg" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px"></div><button type="button" id="kr">ابدأ ختمة جديدة</button></div>
 <div><b>السبحة</b><p id="tc" style="font-size:2.5rem;margin:8px">0</p><button type="button" id="tp" style="width:100%;padding:22px">سبّح</button><button type="button" id="tz">تصفير</button></div>
 <div id="tafsir"><b>تفسير الآيات</b><p id="tm" role="status"></p>
@@ -403,19 +403,19 @@ let saved='';try{saved=localStorage.getItem('music-off')}catch(e){}
 if(saved)stop();label();
 })();
 </script>
+<style>#dash header{width:100%;padding:0!important;gap:10px}#dash header .av{margin:0 auto 0 0}#mb{left:8px!important;top:calc(6px + env(safe-area-inset-top,0px))!important}#dash header{margin-top:52px!important}#tabs button{min-width:0}#tabs svg{width:22px;height:22px}</style>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),la=$('la');
+const $=i=>document.getElementById(i),la=$('la'),cache={};let files=[],now=-1;
+const draw=()=>{const q=$('lf').value.trim();$('ll').replaceChildren(...files.map((f,k)=>[f,k]).filter(([f])=>!q||f.t.includes(q)).map(([f,k])=>{const b=document.createElement('button');b.type='button';b.textContent=f.t;if(k===now)b.className='on';b.onclick=()=>play(k);return b}))};
+function play(k){const f=files[k];if(!f)return;now=k;la.src=f.u;$('lt').textContent=f.t;la.play().catch(()=>{});draw()}
+function load(){const id=$('lr').value;files=[];now=-1;la.pause();la.removeAttribute('src');$('lt').textContent='';draw();$('lm').textContent='جاري التحميل…';
+(cache[id]?Promise.resolve(cache[id]):fetch('https://archive.org/metadata/'+id).then(r=>r.json()).then(d=>cache[id]=d.files.filter(f=>/\.mp3$/i.test(f.name)).map(f=>({t:(f.title||f.name).replace(/\.mp3$/i,'').replace(/_uP_bY_mUSLEm.*|_up_by_muslem.*/i,''),u:'https://archive.org/download/'+id+'/'+encodeURIComponent(f.name)})))).then(l=>{if(id!==$('lr').value)return;files=l;$('lm').textContent=l.length?l.length+' تلاوة':'مفيش ملفات في المصدر ده';draw()}).catch(()=>{if(id===$('lr').value)$('lm').textContent='تعذّر التحميل، اتأكد من النت واختار الشيخ تاني'})}
+$('lr').onchange=load;$('lf').oninput=draw;la.onended=()=>play(now+1);
+la.onerror=()=>{if(la.getAttribute('src'))$('lm').textContent='التلاوة دي مش راضية تشتغل، جرّب غيرها'};
+document.querySelectorAll('#tabs button')[6].addEventListener('click',()=>{if(!files.length)load()});
 document.addEventListener('play',e=>{if(e.target.id!=='bg')document.querySelectorAll('audio').forEach(x=>{if(x!==e.target&&x.id!=='bg')x.pause()})},true);
-let loaded=false;
-const load=go=>{$('lm').textContent='';la.src=$('lr').value+String($('ls').value||1).padStart(3,'0')+'.mp3';if(go)la.play().catch(()=>{})};
-const fill=()=>{if(loaded)return;loaded=true;fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(r=>{$('ls').replaceChildren(...r.data.map(x=>new Option(x.number+'. '+x.name,x.number)));load()}).catch(()=>{loaded=false;$('lm').textContent='تعذّر تحميل السور، اتأكد من النت'})};
-document.querySelectorAll('#tabs button')[6].addEventListener('click',fill);
-$('lr').onchange=$('ls').onchange=()=>load(true);
-const step=k=>{const n=$('ls').selectedIndex+k;if(n>=0&&n<$('ls').options.length){$('ls').selectedIndex=n;load(true)}};
-$('lp').onclick=()=>step(-1);$('ln').onclick=()=>step(1);la.onended=()=>step(1);
-la.onerror=()=>{$('lm').textContent='الملف مش راضي يشتغل، جرّب شيخ تاني'};
 })();
 </script>
-<style>#dash header{width:100%;padding:0!important;gap:10px}#dash header .av{margin:0 auto 0 0}#mb{left:82px!important}#tabs button{min-width:0}#tabs svg{width:22px;height:22px}</style>
+<style>#tabs button:nth-child(6){order:2}#tabs button:nth-child(7){order:1}#tabs button{min-width:0}#lf{width:100%;margin-top:10px;padding:12px;border-radius:16px;border:1px solid #8a7430;background:#0d2117;color:#f1e8cf;font:inherit;text-align:center}#ll{display:grid;gap:6px;max-height:40vh;overflow:auto}#extra #ll button{margin:0;background:#12251a;border:1px solid #3c4a2c;text-align:right;font-size:.9rem}#extra #ll button.on{background:#d9b45b;color:#12251a}#la{width:100%}</style>
 </body></html>
