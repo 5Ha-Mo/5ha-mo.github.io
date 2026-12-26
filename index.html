@@ -1,6 +1,15 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تلاوة سورة البقرة | الشيخ المنشاوي</title>
+<title>الورد اليومي</title>
+<meta name="apple-mobile-web-app-title" content="الورد اليومي">
+<meta property="og:type" content="website">
+<meta property="og:title" content="الورد اليومي">
+<meta property="og:description" content="اقرأ واسمع القرآن الكريم، وتابع وردك كل يوم.">
+<meta property="og:url" content="https://5ha-mo.github.io/">
+<meta property="og:image" content="https://5ha-mo.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="صفحة روابط لتلاوة سورة البقرة للشيخ المنشاوي، فيها صورة وأزرار تشغيل على عدة منصات.">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -61,10 +70,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 <div id="q"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">
 <style>#q [hidden]{display:none!important}#q .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#q .l{display:grid;gap:6px;max-height:55vh;overflow:auto}#txt{max-height:50vh;overflow:auto;direction:rtl;text-align:justify;font:1.6rem/2.6 'Amiri Quran',serif;background:#fffdf8;color:#24180c;border-radius:12px;padding:12px;margin-top:8px}#txt span{cursor:pointer;border-radius:6px}#txt span.on{background:#f4d27a}</style>
 <b>القرآن الكريم</b><br><button type="button" id="open">اختار السورة</button><button type="button" id="resume" hidden></button>
-<p id="msg" role="status"></p><div id="list"></div>
+<input id="find" type="search" placeholder="ابحث باسم السورة" style="width:100%;padding:10px;margin-top:8px;font:inherit"><button type="button" id="favs">المحفوظات ★</button><p id="msg" role="status"></p><div id="list"></div>
 <div id="reader" hidden><b id="title"></b><select id="rec" aria-label="القارئ">
 <option value="Alafasy_128kbps">مشاري العفاسي</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي</option><option value="Husary_128kbps">محمود خليل الحصري</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد</option></select>
-<div id="txt"></div><audio id="full" controls preload="none"></audio></div>
+<div id="txt"></div><audio id="full" controls preload="none"></audio><button type="button" id="fav">★ احفظ الآية</button><select id="sleep" aria-label="مؤقت النوم"><option value="0">مؤقت النوم: مقفول</option><option value="10">بعد ١٠ دقايق</option><option value="30">بعد ٣٠ دقيقة</option><option value="60">بعد ساعة</option></select></div>
 <button type="button" id="back" hidden>رجوع للبداية</button></div>
 <script>
 (()=>{
@@ -78,7 +87,7 @@ const names=()=>S?Promise.resolve():json('https://api.alquran.cloud/v1/surah').t
 const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;return b};
 const screen=(list,read)=>{$('msg').textContent='';$('list').hidden=!list;$('reader').hidden=!read;$('back').hidden=false;$('open').hidden=true;$('resume').hidden=true};
 function home(){ticket++;a.pause();screen(false,false);$('back').hidden=true;$('open').hidden=false;const l=get('last-ayah');if(l){const[x,y]=l.split(':');$('resume').hidden=false;$('resume').textContent='كمّل من سورة رقم '+x+' آية '+y}}
-function juzs(){screen(true,false);const g=$('list');g.className='g';g.replaceChildren(...J.map((_,j)=>btn('الجزء '+(j+1),()=>surahs(j))))}
+function juzs(){screen(true,false);const g=$('list');g.className='g';g.replaceChildren(...[29,...Array(29).keys()].map(j=>btn(j===29?'جزء عمّ (٣٠)':'الجزء '+(j+1),()=>surahs(j))))}
 function surahs(j){screen(true,false);$('msg').textContent='جاري التحميل…';const t=++ticket;names().then(()=>{if(t!==ticket)return;$('msg').textContent='';
 const[s1,a1]=J[j],[s2,a2]=J[j+1]||[115,1],g=$('list');g.className='l';
 g.replaceChildren(...S.filter(x=>x.number>=s1&&(x.number<s2||(x.number===s2&&a2>1))).map(x=>{const from=x.number===s1?a1:1;return btn(x.name+(from>1?' — من آية '+from:''),()=>read(x.number,from))}))}).catch(fail)}
@@ -93,6 +102,13 @@ a.addEventListener('play',()=>set('last-ayah',s+':'+i));
 a.addEventListener('ended',()=>{if(i<$('txt').querySelectorAll('span').length)load(i+1,true)});
 r.onchange=()=>{set('rec',r.value);load(i,!a.paused)};
 if([...r.options].some(o=>o.value===get('rec')))r.value=get('rec');
+const plain=t=>t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[ٱأإآ]/g,'ا').replace('سورة','').trim();
+const results=items=>{screen(true,false);const g=$('list');g.className='l';g.replaceChildren(...items)};
+$('find').oninput=()=>{const v=plain($('find').value);if(!v)return home();const t=++ticket;names().then(()=>{if(t!==ticket)return;a.pause();results(S.filter(x=>plain(x.name).includes(v)).map(x=>btn(x.name,()=>read(x.number,1))))}).catch(fail)};
+const saved=()=>{try{return JSON.parse(get('favs'))||[]}catch(e){return[]}};
+$('fav').onclick=()=>{if(!s)return;const k=s+':'+i,l=saved();if(!l.some(f=>f.k===k))set('favs',JSON.stringify([...l,{k,t:$('title').textContent+' — آية '+i}]));$('msg').textContent='اتحفظت ★'};
+$('favs').onclick=()=>{ticket++;a.pause();results(saved().map(f=>btn(f.t,()=>read(...f.k.split(':').map(Number)))));if(!saved().length)$('msg').textContent='لسه محفظتش آيات'};
+let timer;$('sleep').onchange=()=>{clearTimeout(timer);const m=+$('sleep').value;if(m)timer=setTimeout(()=>{a.pause();$('sleep').value='0'},m*60000)};
 $('open').onclick=juzs;$('back').onclick=home;
 $('resume').onclick=()=>{const[x,y]=get('last-ayah').split(':').map(Number);read(x,y)};
 home();
@@ -150,6 +166,15 @@ document.querySelectorAll('a').forEach(x=>x.addEventListener('click',()=>{off=tr
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bg.pause();else play()});
 document.getElementById('full').addEventListener('play',()=>bg.pause());
 play();
+})();
+</script>
+<nav id="tabs"><button type="button">الرئيسية</button><button type="button">المصحف</button><button type="button">وردي</button></nav>
+<style>body{padding-bottom:80px}#tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#7a5516;padding-bottom:env(safe-area-inset-bottom,0px)}#tabs button{flex:1;padding:16px 4px;border:0;background:none;color:#fff;font:700 1rem Tajawal,sans-serif;opacity:.65}#tabs button[aria-current]{opacity:1;box-shadow:inset 0 3px #f4d27a}.off{display:none!important}</style>
+<script>
+(()=>{
+const x=document.getElementById('extra'),q=document.getElementById('q'),bs=[...document.querySelectorAll('#tabs button')];
+const go=n=>{[...x.parentElement.children].forEach(e=>e.classList.toggle('off',n?e!==x:false));x.classList.toggle('off',n===0);[...x.children].forEach(e=>{if(e.tagName==='DIV')e.classList.toggle('off',n===1?e!==q:e===q)});bs.forEach((b,k)=>k===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
+bs.forEach((b,k)=>b.onclick=()=>go(k));go(0);
 })();
 </script>
 </body></html>
