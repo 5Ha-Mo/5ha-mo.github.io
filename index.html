@@ -129,6 +129,9 @@ home();
 <div><b>راحة القراءة</b><br><button type="button" id="fp">كبّر خط المصحف</button> <button type="button" id="fm">صغّر الخط</button></div>
 <div id="app"><button type="button" id="inst" style="width:100%">⬇ تنزيل التطبيق</button><p id="im" role="status"></p></div>
 </div>
+<div id="listen"><b>التلاوة</b><p>اختار الشيخ والسورة واسمع التلاوة متواصلة</p>
+<select id="lr" aria-label="الشيخ"><option value="https://server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option><option value="https://server7.mp3quran.net/basit/">عبد الباسط عبد الصمد</option><option value="https://server13.mp3quran.net/husr/">محمود خليل الحصري</option><option value="https://server8.mp3quran.net/afs/">مشاري العفاسي</option></select>
+<select id="ls" aria-label="السورة"></select><audio id="la" controls preload="none" style="width:100%;margin-top:10px"></audio><p id="lm" role="status"></p><button type="button" id="lp">السورة السابقة</button> <button type="button" id="ln">السورة التالية</button></div>
 <div id="khatma"><b>ختمتي</b><p><span id="kn">0</span> من 30 جزء</p><progress id="kp" max="30" value="0" style="width:100%"></progress><div id="kg" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px"></div><button type="button" id="kr">ابدأ ختمة جديدة</button></div>
 <div><b>السبحة</b><p id="tc" style="font-size:2.5rem;margin:8px">0</p><button type="button" id="tp" style="width:100%;padding:22px">سبّح</button><button type="button" id="tz">تصفير</button></div>
 <div id="tafsir"><b>تفسير الآيات</b><p id="tm" role="status"></p>
@@ -186,7 +189,7 @@ if(!inApp&&navigator.share)navigator.share({text:t}).catch(e=>{if(e.name!=='Abor
 const bg=document.getElementById('bg'),ev=['pointerup','touchend','click','keydown'];
 let off=false;
 const play=()=>{if(!off&&document.getElementById('full').paused)bg.play().catch(()=>{})};
-const first=e=>{if(!(e.target.closest&&e.target.closest('a,#extra,#dash')))play()};
+const first=e=>{if(!(e.target.closest&&e.target.closest('a,#extra,#dash,#mb')))play()};
 ev.forEach(n=>document.addEventListener(n,first));
 bg.addEventListener('playing',()=>ev.forEach(n=>document.removeEventListener(n,first)));
 document.querySelectorAll('a').forEach(x=>x.addEventListener('click',()=>{off=true;bg.pause()}));
@@ -195,12 +198,12 @@ document.getElementById('full').addEventListener('play',()=>bg.pause());
 play();
 })();
 </script>
-<nav id="tabs"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>الرئيسية</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg><span>المصحف</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6"/></svg><span>وردي</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6L21 12l-6.500 3L12 21l-2.500-6L3 12l6.500-3z"/></svg><span>آيات</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>تفسير</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg><span>الإعدادات</span></button></nav>
+<nav id="tabs"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>الرئيسية</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg><span>المصحف</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6"/></svg><span>وردي</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6L21 12l-6.500 3L12 21l-2.500-6L3 12l6.500-3z"/></svg><span>آيات</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>تفسير</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg><span>الإعدادات</span></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z"/></svg><span>التلاوة</span></button></nav>
 <style>body{padding-bottom:110px}#tabs{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:14px;right:14px;max-width:440px;margin:auto;z-index:20;display:flex;gap:6px;padding:8px;border-radius:40px;background:#12362f;border:1px solid #d9b45b;box-shadow:0 10px 28px #0006}#tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:0;border-radius:30px;background:none;color:#fbf1d8;font:700 .95rem Tajawal,sans-serif;transition:flex .3s,background .3s}#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tabs button:not([aria-current]) span{display:none}#tabs button[aria-current]{flex:2;background:#d9b45b;color:#12362f}@media(prefers-reduced-motion:reduce){#tabs button{transition:none}}.off{display:none!important}</style>
 <script>
 (()=>{
 const x=document.getElementById('extra'),q=document.getElementById('q'),bs=[...document.querySelectorAll('#tabs button')];
-const go=n=>{[...x.parentElement.children].forEach(e=>e.classList.toggle('off',n?e!==x:false));x.classList.toggle('off',n===0);const ay=document.getElementById('ayat');[...x.children].forEach(e=>{if(e.tagName==='DIV')e.classList.toggle('off',n===1?e!==q:n===3?e!==ay:n===4?e.id!=='tafsir':n===5?e.id!=='set':e===q||e===ay||e.id==='tafsir'||e.id==='set')});bs.forEach((b,k)=>k===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
+const go=n=>{[...x.parentElement.children].forEach(e=>e.classList.toggle('off',n?e!==x:false));x.classList.toggle('off',n===0);const ay=document.getElementById('ayat');[...x.children].forEach(e=>{if(e.tagName==='DIV')e.classList.toggle('off',n===1?e!==q:n===3?e!==ay:n===4?e.id!=='tafsir':n===5?e.id!=='set':n===6?e.id!=='listen':e===q||e===ay||e.id==='tafsir'||e.id==='set'||e.id==='listen')});bs.forEach((b,k)=>k===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
 bs.forEach((b,k)=>b.onclick=()=>go(k));go(0);
 })();
 </script>
@@ -385,4 +388,34 @@ const im=new Image();im.onload=()=>{e.textContent='';e.style.background='url('+f
 d.querySelector('.banner').style.background='linear-gradient(90deg,transparent 30%,#14301ee6 65%),'+art('#2f5a34','#e3ac3f');
 })();
 </script>
-<style>#dash .banner h3{font-size:2.1rem!important;line-height:1.2}#dash .banner p{color:#f1e8cf}</style></body></html>
+<style>#dash .banner h3{font-size:2.1rem!important;line-height:1.2}#dash .banner p{color:#f1e8cf}</style><button type="button" id="mb"></button>
+<style>#mb{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:30;width:44px;height:44px;border-radius:50%;border:1.5px solid #d9b45b;background:#12362f;font-size:1.2rem;box-shadow:0 4px 14px #0006}</style>
+<script>
+(()=>{
+const bg=document.getElementById('bg'),b=document.getElementById('mb'),play=HTMLMediaElement.prototype.play;
+const put=v=>{try{localStorage.setItem('music-off',v)}catch(e){}};
+const label=()=>{const on=!bg.paused;b.textContent=on?'🔊':'🔇';b.setAttribute('aria-label',on?'اقفل الموسيقى':'شغّل الموسيقى')};
+const stop=()=>{bg.dataset.off='1';bg.autoplay=false;bg.pause();label()};
+HTMLMediaElement.prototype.play=function(){if(this===bg){if(bg.dataset.off)return Promise.resolve()}else stop();return play.call(this)};
+b.onclick=()=>{if(!bg.paused){stop();put('1');return}delete bg.dataset.off;put('');document.querySelectorAll('#full').forEach(a=>a.pause());bg.play().catch(()=>{})};
+bg.addEventListener('playing',()=>{if(bg.dataset.off)bg.pause();label()});bg.addEventListener('pause',label);
+let saved='';try{saved=localStorage.getItem('music-off')}catch(e){}
+if(saved)stop();label();
+})();
+</script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),la=$('la');
+document.addEventListener('play',e=>{if(e.target.id!=='bg')document.querySelectorAll('audio').forEach(x=>{if(x!==e.target&&x.id!=='bg')x.pause()})},true);
+let loaded=false;
+const load=go=>{$('lm').textContent='';la.src=$('lr').value+String($('ls').value||1).padStart(3,'0')+'.mp3';if(go)la.play().catch(()=>{})};
+const fill=()=>{if(loaded)return;loaded=true;fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(r=>{$('ls').replaceChildren(...r.data.map(x=>new Option(x.number+'. '+x.name,x.number)));load()}).catch(()=>{loaded=false;$('lm').textContent='تعذّر تحميل السور، اتأكد من النت'})};
+document.querySelectorAll('#tabs button')[6].addEventListener('click',fill);
+$('lr').onchange=$('ls').onchange=()=>load(true);
+const step=k=>{const n=$('ls').selectedIndex+k;if(n>=0&&n<$('ls').options.length){$('ls').selectedIndex=n;load(true)}};
+$('lp').onclick=()=>step(-1);$('ln').onclick=()=>step(1);la.onended=()=>step(1);
+la.onerror=()=>{$('lm').textContent='الملف مش راضي يشتغل، جرّب شيخ تاني'};
+})();
+</script>
+<style>#dash header{width:100%;padding:0!important;gap:10px}#dash header .av{margin:0 auto 0 0}#mb{left:82px!important}#tabs button{min-width:0}#tabs svg{width:22px;height:22px}</style>
+</body></html>
