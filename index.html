@@ -360,4 +360,29 @@ sync();
 #dash .banner{position:relative;margin-top:14px;height:210px;border-radius:26px;overflow:hidden;background:#2f5a34}#dash .banner img{position:absolute;left:0;bottom:0;width:52%;height:100%;object-fit:cover;object-position:top;-webkit-mask:linear-gradient(90deg,#000 65%,transparent);mask:linear-gradient(90deg,#000 65%,transparent)}#dash .banner div{position:absolute;right:18px;top:24px;width:52%}#dash .banner h3{font:700 2rem 'Amiri Quran',serif;color:#f4e3b8;margin:0}#dash .banner p{margin:6px 0 16px}#dash #play2{background:#f6ecc9;color:#12251a;font-weight:700;border:0;padding:10px 28px;border-radius:14px}
 #dash .rs{overflow-x:auto;gap:12px}#dash .rs button{flex:0 0 108px;border:0;background:none;padding:0}#dash .rs i{width:108px;height:108px;border-radius:24px;border:3px solid #d9b45b;font-size:2.4rem;box-shadow:0 6px 0 #8a7430}#dash .rs button{padding-bottom:6px}
 #pl{position:fixed;left:8px;right:8px;bottom:78px;max-width:480px;margin:auto;z-index:19;padding:14px 18px;border-radius:26px;background:#10231a;border:1px solid #8a7430;box-shadow:0 -8px 30px #0008;color:#f1e8cf}#pl[hidden]{display:none}#pl .top{display:flex;gap:14px;align-items:center}#pl b{display:block}#pl #pr{color:#d9b45b}#pl .disc{width:66px;height:66px;flex:none;padding:12px;border-radius:50%;border:2px solid #d9b45b;background:repeating-radial-gradient(#2a1c10 0 2px,#3b2a18 2px 4px)}#pl .disc img{width:100%;height:100%;border-radius:50%;object-fit:cover}#pc{position:absolute;left:14px;top:10px;width:38px;height:38px;border-radius:50%;border:1px solid #3c4a2c;background:none;color:#d9b45b;font-size:1.2rem}#pb{width:100%;accent-color:#d9b45b;margin-top:10px}#pl .tm{display:flex;justify-content:space-between;font-size:.8rem;color:#b5ad93}#pl .ct{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:6px}#pl .ct button{width:48px;height:48px;border-radius:50%;border:1px solid #3c4a2c;background:none;color:#f1e8cf;font-size:1.1rem}#pl #pp{width:60px;height:60px;border:0;font-size:2rem}#pl .ct #rp.on{background:#d9b45b}#pl.min .tm,#pl.min #pb,#pl.min .ct{display:none}#q{padding-bottom:230px!important}</style>
-</body></html>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lateef:wght@700&display=swap">
+<style>
+body,#extra button,#dash button,#tabs button,#find,#hs,#tf,#extra select,#extra input,a{font-family:'IBM Plex Sans Arabic',Tajawal,sans-serif!important}
+#dash header b,#dash h2,#dash .banner h3,#q>b,#set h3,#tafsir>b{font-family:'Lateef',serif!important;font-size:2rem;color:#f4e3b8}#dash .banner h3,#dash header b{font-size:2.6rem}
+/* compact player */
+#pl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:8px;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));padding:8px 12px;border-radius:20px}#pl[hidden]{display:none}
+#pl .top{flex:1;min-width:0;gap:8px}#pl b{font-size:.8rem}#pl #pr{font-size:.72rem}#pl .disc{width:40px;height:40px;padding:6px}
+#pl .ct{margin:0;gap:4px}#pl .ct button{width:34px;height:34px;font-size:.85rem}#pl #pp{width:38px;height:38px;font-size:1.3rem}
+#pc,#pl .tm{display:none}#pl #pb{order:3;width:100%;height:4px;margin:6px 0 2px}#q{padding-bottom:130px!important}
+/* floating tab bar, as before */
+#tabs{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;gap:4px;padding:8px;border-radius:40px;background:#12362f;border:1px solid #d9b45b;box-shadow:0 10px 28px #0006}
+#tabs button,#tabs button[aria-current]{flex:1;flex-direction:row;justify-content:center;gap:5px;padding:11px 2px;border-radius:30px;color:#fbf1d8;font-size:.82rem}
+#tabs button[aria-current]{flex:2.6;background:#d9b45b;color:#12362f}#tabs button:not([aria-current]) span{display:none}
+</style>
+<script>
+(()=>{
+const d=document.getElementById('dash');
+const art=(bg,sun)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${bg}"/><circle cx="100" cy="92" r="58" fill="${sun}"/><g fill="none" stroke="#f4e3b8" stroke-width="2" opacity=".55"><path d="M28 200V88Q28 34 100 12Q172 34 172 88V200"/><path d="M40 200V92Q40 46 100 27Q160 46 160 92V200"/><path d="M14 0v30m0 0l-8 10v16l8 8l8-8V40zM186 0v46m0 0l-8 10v16l8 8l8-8V56z"/></g></svg>`)+'") center/cover';
+const R=[['minshawi','المنشاوي','#2f5a34','#e3ac3f'],['basit','عبد الباسط','#5a3a22','#d9a066'],['husary','الحصري','#1f4a52','#8fc7b8'],['afasy','العفاسي','#3d2f55','#b99ad9']];
+[...d.querySelectorAll('.rs button i')].forEach((e,k)=>{const[f,n,bg,sun]=R[k];e.textContent=n;e.style.cssText='font:700 1.35rem Lateef,serif;line-height:1;text-align:center;color:#fff6df;text-shadow:0 2px 6px #000a;border-color:'+sun+';box-shadow:0 6px 0 '+bg+';background:'+art(bg,sun);
+const im=new Image();im.onload=()=>{e.textContent='';e.style.background='url('+f+'.jpg) center top/cover'};im.src=f+'.jpg'});
+[...d.querySelectorAll('.picks button')].forEach((b,k)=>{const[, ,bg,sun]=R[k];b.style.background='linear-gradient(#0006,#000a),'+art(bg,sun);b.style.borderColor=sun;b.style.minHeight='150px'});
+d.querySelector('.banner').style.background='linear-gradient(90deg,transparent 30%,#14301ee6 65%),'+art('#2f5a34','#e3ac3f');
+})();
+</script>
+<style>#dash .banner h3{font-size:2.1rem!important;line-height:1.2}#dash .banner p{color:#f1e8cf}</style></body></html>
